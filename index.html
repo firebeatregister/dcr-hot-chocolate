@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DCR Hot Chocolate</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg: #1c110b;
+      --card: #2a1911;
+      --border: #4a2f22;
+      --text: #faf0e6;
+      --muted: #cbb5a3;
+      --accent: #e0a96d;
+      --accent-dark: #1c110b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 128px;
+      max-width: 540px;
+      margin-inline: auto;
+    }
+    h1 { margin: 2px 0 4px; font-size: 1.55rem; color: var(--accent); }
+    .sub { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+    .notice {
+      background: #362015;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 0.92rem;
+      color: var(--accent);
+      margin: 18px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .title { font-weight: 600; font-size: 0.98rem; }
+    .price { color: var(--accent); font-weight: 700; font-size: 0.94rem; }
+    .controls { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #21130c;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); font-weight: 700; }
+    .btn {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .add-btn { margin-left: auto; }
+    input, textarea {
+      width: 100%;
+      background: #21130c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .remove {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .status { font-size: 0.84rem; color: var(--accent); margin-top: 8px; min-height: 18px; }
+    .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #130b07;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .bar-inner {
+      max-width: 540px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bar-actions { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <h1>DCR Hot Chocolate</h1>
+  <p class="sub">Fresh drinks &amp; cookies delivered to your door.</p>
+
+  <div class="notice">
+    <strong>Pay on delivery (default):</strong> No card taken online. Pay when we deliver via Zelle (<strong>404-797-1723</strong>) or Cash App (<strong>$SureshAtluri</strong>). Optional TON Wallet payment is below.
+  </div>
+
+  <h2>Signature Drinks</h2>
+  <div id="drinks"></div>
+
+  <h2>Fresh Cookies</h2>
+  <div id="cookies"></div>
+
+  <h2>Cart &amp; Delivery</h2>
+  <div class="card">
+    <div id="cart-list" class="sub" style="margin:0;">No items added yet.</div>
+    <input id="cust-name" placeholder="Your name" />
+    <input id="cust-address" placeholder="Delivery address" />
+    <textarea id="cust-notes" rows="2" placeholder="Notes (sugar, gate code, delivery time)"></textarea>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:0.82rem;color:var(--muted);">Optional crypto checkout:</span>
+      <div id="ton-connect"></div>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="bar">
+    <div class="bar-inner">
+      <div>
+        <div style="font-size:0.74rem;color:var(--muted);">Order total</div>
+        <div id="total" style="font-size:1.1rem;font-weight:700;color:var(--accent);">$0.00</div>
+      </div>
+      <div class="bar-actions">
+        <button id="pay-ton" class="btn secondary" disabled>Pay TON</button>
+        <button id="place-cod" class="btn" disabled>Order (Pay on Delivery)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOT_USERNAME = "YOUR_BOT_USERNAME";
+    const TON_RECEIVER_ADDRESS = "YOUR_TON_MAINNET_ADDRESS";
+    const SHEET_WEBHOOK_URL = "";
+
+    const manifestUrl = new URL("tonconnect-manifest.json", window.location.href).toString();
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe?.user;
+      if (u) {
+        const full = [u.first_name, u.last_name].filter(Boolean).join(" ");
+        if (full) document.getElementById("cust-name").value = full;
+      }
+    }
+
+    const tonConnectUI = window.TON_CONNECT_UI
+      ? new TON_CONNECT_UI.TonConnectUI({
+          manifestUrl,
+          buttonRootId: "ton-connect",
+          actionsConfiguration: { twaReturnUrl: `https://t.me{BOT_USERNAME}` }
+        })
+      : null;
+
+    const TOPPINGS = ["Whipped Cream", "Vegan Marshmallows", "Candy Canes"];
+    const TOPPING_PRICE = 0.5;
+    const DRINKS = [
+      {
+        name: "Classic Hot Chocolate",
+        allowToppings: true,
+        sizes: [
+          { label: "Small (10 oz)", price: 3.0 },
+          { label: "Medium (12 oz)", price: 4.0 }
+        ]
+      },
+      {
+        name: "Classic Hot Chocolate with 3 Toppings",
+        allowToppings: false,
+        sizes: [
+          { label: "Small (10 oz)", price: 4.0 },
+          { label: "Medium (12 oz)", price: 5.0 }
+        ]
+      },
+      {
+        name: "Mocha",
+        allowToppings: true,
+        sizes: [
+          { label: "Small (10 oz)", price: 3.0 },
+          { label: "Medium (12 oz)", price: 5.0 }
+        ]
+      }
+    ];
+    const COOKIES = [
+      { name: "Mini Cookies (Chocolate Chip)", price: 0.5 },
+      { name: "Gingerbread Cookies", price: 1.5 }
+    ];
+
+    const cart = [];
+    const money = (n) => "$" + n.toFixed(2);
+    const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
+
+    const drinksEl = document.getElementById("drinks");
+    DRINKS.forEach((d) => {
+      let selectedSize = 0;
+      const selectedToppings = new Set();
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<div class="row"><span class="title">${d.name}</span><span class="price">${money(d.sizes[0].price)}</span></div>`;
+      const priceEl = card.querySelector(".price");
+
+      const sizeRow = document.createElement("div");
+      sizeRow.className = "controls";
+      d.sizes.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (i === 0 ? " active" : "");
+        b.textContent = `${s.label} ${money(s.price)}`;
+        b.onclick = () => {
+          selectedSize = i;
+          [...sizeRow.children].forEach((c, ci) => c.classList.toggle("active", ci === i));
+          priceEl.textContent = money(s.price + selectedToppings.size * TOPPING_PRICE);
+        };
+        sizeRow.appendChild(b);
+      });
+      card.appendChild(sizeRow);
+
+      const actionRow = document.createElement("div");
+      actionRow.className = "controls";
+      if (d.allowToppings) {
+        TOPPINGS.forEach((t) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.textContent = `+ ${t} ($0.50)`;
+          b.onclick = () => {
+            if (selectedToppings.has(t)) selectedToppings.delete(t);
+            else selectedToppings.add(t);
+            b.classList.toggle("active");
+            priceEl.textContent = money(d.sizes[selectedSize].price + selectedToppings.size * TOPPING_PRICE);
+          };
+          actionRow.appendChild(b);
+        });
+      }
+
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "btn add-btn";
+      add.textContent = "Add";
+      add.onclick = () => {
+        const s = d.sizes[selectedSize];
+        const tops = [...selectedToppings];
+        const unit = s.price + tops.length * TOPPING_PRICE;
+        const desc = `${d.name} - ${s.label}` + (tops.length ? ` (+ ${tops.join(", ")})` : "");
+        cart.push({ desc, price: unit });
+        renderCart();
+      };
+      actionRow.appendChild(add);
+      card.appendChild(actionRow);
+      drinksEl.appendChild(card);
+    });
+
+    const cookiesEl = document.getElementById("cookies");
+    COOKIES.forEach((c) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<div class="row"><span class="title">${c.name}</span><span class="price">${money(c.price)}</span></div>`;
+      const row = document.createElement("div");
+      row.className = "controls";
