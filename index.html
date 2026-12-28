@@ -273,6 +273,7 @@
       </div>
       <div class="bar-actions">
         <button id="pay-ton" class="btn secondary" type="button" onclick="payTon()" disabled>Pay TON</button>
+        <button id="pay-sol" class="btn secondary" type="button" onclick="paySol()" disabled>Pay SOL</button>
         <button id="place-cod" class="btn" type="button" onclick="placeCod()" disabled>Order (Payment at Delivery)</button>
       </div>
     </div>
@@ -326,6 +327,7 @@ var ORDERS_CHAT_ID = "-1005874522188";
       if (existing) existing.qty += 1;
       else cart.push({ desc: desc, price: unitPrice, qty: 1 });
       renderCart();
+      
     }
 
     function changeQty(idx, delta) {
@@ -343,6 +345,7 @@ var ORDERS_CHAT_ID = "-1005874522188";
       document.getElementById("total").textContent = money(total);
       document.getElementById("place-cod").disabled = count === 0;
       document.getElementById("pay-ton").disabled = count === 0;
+      document.getElementById("pay-sol").disabled = count === 0;
 
       if (count === 0) {
         list.textContent = "Your cart is empty. Tap Add to Cart on any item above.";
@@ -422,6 +425,7 @@ var ORDERS_CHAT_ID = "-1005874522188";
       submitOrder("Payment at delivery (Zelle 404-797-1723 / Cash App $SureshAtluri)", "");
     }
 var TON_RECEIVER_ADDRESS = "UQC0tx1vTTRG56asAV6RFnCB0Ozsu0yjw4YfrJNWwTo3P8U2";
+    var SOL_RECEIVER_ADDRESS = "FNvckLMm4qyzmWfp9Uqp2uw25e6vKFo3R7J1xYiCNthR";
     var tonConnectUI = null;
     function payTon() {
       if (!tonConnectUI || !TON_RECEIVER_ADDRESS || TON_RECEIVER_ADDRESS.indexOf("YOUR_") === 0) {
