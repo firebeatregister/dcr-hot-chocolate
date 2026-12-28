@@ -284,6 +284,21 @@
     </div>
   </div>
 
+  <div id="sol-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#2a1911;border:1px solid #e0a96d;border-radius:14px;max-width:360px;width:100%;padding:18px;text-align:center;color:#faf0e6;">
+      <h3 style="margin:0 0 6px;color:#e0a96d;">Pay with Solana (SOL)</h3>
+      <p id="sol-modal-sub" style="margin:0 0 12px;font-size:0.86rem;color:#cbb5a3;">Scan with Phantom, Solflare, or any Solana wallet.</p>
+      <img id="sol-qr" alt="Solana Pay QR" style="width:190px;height:190px;border-radius:10px;background:#fff;padding:8px;margin-bottom:10px;" />
+      <div id="sol-addr-box" style="font-size:0.74rem;word-break:break-all;background:#1c110b;border:1px solid #4a2f22;border-radius:8px;padding:8px;margin-bottom:10px;color:#e0a96d;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button type="button" onclick="copySolAddr()" class="btn secondary">Copy Address</button>
+        <a id="sol-phantom-link" href="#" target="_blank" rel="noopener" class="btn" style="text-decoration:none;background:#9945FF;color:#fff;">Open Phantom</a>
+        <button type="button" onclick="confirmSolOrder()" id="sol-confirm-btn" class="btn" style="display:none;width:100%;margin-top:4px;">I Sent the SOL (Submit Order)</button>
+        <button type="button" onclick="closeSolModal()" class="btn secondary" style="width:100%;">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     var BOT_USERNAME = "dcrorderbot";
     var BOT_TOKEN = "9141268102:AAEZguyUDllwNrHVmujfVQhFzenOuA00E-A";
@@ -292,6 +307,7 @@
     var cart = [];
     var solProvider = null;
     var solAddress = "";
+    var pendingSolAmount = "";
 
     function money(n) { return "$" + n.toFixed(2); }
     function setStatus(msg) { document.getElementById("status").textContent = msg; }
@@ -459,26 +475,56 @@
       }
     }
 
+    function openSolModal(solAmount) {
+      pendingSolAmount = solAmount || "";
+      var payUri = solAmount
+        ? "solana:" + SOL_RECEIVER_ADDRESS + "?amount=" + encodeURIComponent(solAmount) + "&label=" + encodeURIComponent("DCR Hot Chocolate")
+        : "solana:" + SOL_RECEIVER_ADDRESS;
+
+      document.getElementById("sol-qr").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(payUri);
+      document.getElementById("sol-addr-box").textContent = SOL_RECEIVER_ADDRESS;
+      document.getElementById("sol-modal-sub").textContent = solAmount
+        ? "Send exactly " + solAmount + " SOL to complete your order."
+        : "Scan or copy this address to pay with Solana.";
+      document.getElementById("sol-phantom-link").href =
+        "https://phantom.app/ul/browse/" + encodeURIComponent(window.location.href) + "?ref=" + encodeURIComponent(window.location.origin);
+      document.getElementById("sol-confirm-btn").style.display = solAmount ? "block" : "none";
+      document.getElementById("sol-modal").style.display = "flex";
+    }
+
+    function closeSolModal() {
+      document.getElementById("sol-modal").style.display = "none";
+    }
+
+    function copySolAddr() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SOL_RECEIVER_ADDRESS);
+      }
+      setStatus("Solana address copied!");
+    }
+
+    function confirmSolOrder() {
+      closeSolModal();
+      submitOrder("Solana (verify on-chain)", "Expected " + pendingSolAmount + " SOL to " + SOL_RECEIVER_ADDRESS);
+    }
+
     function connectSol() {
       var provider = getSolProvider();
-      if (!provider || typeof provider.connect !== "function") {
-        var browseUrl = encodeURIComponent(window.location.href);
-        var refUrl = encodeURIComponent(window.location.origin);
-        setStatus("No Solana extension here. Opening Phantom browse link...");
-        window.open("https://phantom.app/ul/browse/" + browseUrl + "?ref=" + refUrl, "_blank", "noopener");
+      if (provider && typeof provider.connect === "function") {
+        setStatus("Connecting Solana wallet...");
+        provider.connect().then(function(resp) {
+          solProvider = provider;
+          var pk = (resp && resp.publicKey) || provider.publicKey;
+          solAddress = pk ? pk.toString() : "";
+          updateSolButton();
+          setStatus(solAddress ? ("Connected Solana: " + solAddress) : "Solana wallet connected.");
+        }).catch(function() {
+          openSolModal("");
+        });
         return;
       }
-
-      setStatus("Connecting Solana wallet...");
-      provider.connect().then(function(resp) {
-        solProvider = provider;
-        var pk = (resp && resp.publicKey) || provider.publicKey;
-        solAddress = pk ? pk.toString() : "";
-        updateSolButton();
-        setStatus(solAddress ? ("Connected Solana: " + solAddress) : "Solana wallet connected.");
-      }).catch(function(err) {
-        setStatus("Solana connection canceled: " + ((err && err.message) || "try again"));
-      });
+      openSolModal("");
     }
 
     function paySol() {
@@ -494,25 +540,14 @@
       }
 
       setStatus("Checking live SOL/USD rate...");
-      var priceApi = "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd";
-      fetch(priceApi)
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd")
         .then(function(r) { return r.json(); })
         .then(function(data) {
           var solUsd = data && data.solana && data.solana.usd;
           if (!solUsd) throw new Error("Rate unavailable");
           var solAmount = (totalUsd / solUsd).toFixed(6);
-
-          var provider = solProvider || getSolProvider();
-          if (!provider || typeof provider.signAndSendTransaction !== "function") {
-            var solPayUrl = "solana:" + SOL_RECEIVER_ADDRESS + "?amount=" + encodeURIComponent(solAmount) + "&label=" + encodeURIComponent("DCR Hot Chocolate");
-            setStatus("Opening wallet for " + solAmount + " SOL...");
-            window.location.href = solPayUrl;
-            submitOrder("Solana Pay request (verify on-chain)", solPayUrl);
-            return;
-          }
-
-          setStatus("Solana extension detected; use Solana Pay or verify transfer of " + solAmount + " SOL.");
-          submitOrder("Solana Wallet (verify on-chain)", "Requested " + solAmount + " SOL to " + SOL_RECEIVER_ADDRESS);
+          setStatus("Ready: " + solAmount + " SOL.");
+          openSolModal(solAmount);
         })
         .catch(function() {
           setStatus("SOL rate unavailable. Use Payment at Delivery instead.");
