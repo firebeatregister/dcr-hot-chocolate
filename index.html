@@ -365,9 +365,12 @@
       document.getElementById("jump-cart").textContent = "Cart (" + count + ")";
       document.getElementById("bar-meta").textContent = "Payment at delivery (" + count + (count === 1 ? " item)" : " items)");
       document.getElementById("total").textContent = money(total);
-      document.getElementById("place-cod").disabled = count === 0;
-      document.getElementById("pay-ton").disabled = count === 0;
-      document.getElementById("pay-sol").disabled = count === 0;
+      var codBtn = document.getElementById("place-cod");
+var tonBtn = document.getElementById("pay-ton");
+var solBtn = document.getElementById("pay-sol");
+if (codBtn) codBtn.disabled = count === 0;
+if (tonBtn) tonBtn.disabled = count === 0;
+if (solBtn) solBtn.disabled = count === 0;
 
       if (count === 0) {
         list.textContent = "Your cart is empty. Tap Add to Cart on any item above.";
@@ -453,10 +456,7 @@
         notes: notes
       };
 
-      var tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && typeof tg.sendData === "function") {
-        try { tg.sendData(JSON.stringify(payload)); } catch (e) {}
-      }
+      
 
       if (!BOT_TOKEN || !ORDERS_CHAT_ID) {
         setStatus("Missing BOT_TOKEN or ORDERS_CHAT_ID.");
