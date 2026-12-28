@@ -87,49 +87,6 @@
       cursor: pointer;
     }
     .chip.active { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); font-weight: 700; }
-    .top-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border);
-      background: #21130c;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 3px 6px 3px 10px;
-      font-size: 0.8rem;
-    }
-    .top-pill.active {
-      border-color: var(--accent);
-      background: #3b2416;
-    }
-    .top-step {
-      background: #1c110b;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      width: 22px;
-      height: 22px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
-    .top-pill.active .top-step {
-      background: var(--accent);
-      color: var(--accent-dark);
-      border-color: var(--accent);
-    }
-    .top-qty {
-      min-width: 14px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.8rem;
-      color: var(--accent);
-    }
     .btn {
       background: var(--accent);
       color: var(--accent-dark);
@@ -215,4 +172,444 @@
         <span>Zelle: <strong>404-797-1723</strong></span>
       </span>
       <span class="pay-pill">
-        <svg viewBox="0 0
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#00D632"/>
+          <path d="M12.4 5.2v1.6c1.5.2 2.5.9 2.9 2l-1.6.7c-.3-.7-.9-1.1-1.8-1.1-.9 0-1.5.4-1.5 1s.5.9 1.8 1.2c2.1.5 3.3 1.3 3.3 3 0 1.5-1.1 2.5-2.8 2.8v1.6h-1.4v-1.6c-1.7-.2-2.9-1-3.3-2.3l1.7-.7c.3.9 1 1.4 2.1 1.4 1 0 1.7-.4 1.7-1.1 0-.6-.5-1-1.9-1.3-2-.5-3.1-1.3-3.1-2.9 0-1.4 1.1-2.4 2.7-2.7V5.2h1.2z" fill="#FFFFFF"/>
+        </svg>
+        <span>Cash App: <strong>$SureshAtluri</strong></span>
+      </span>
+    </div>
+  </div>
+
+  <h2>Signature Drinks</h2>
+
+  <div class="card" data-drink="Classic Hot Chocolate">
+    <div class="row">
+      <span class="title">Classic Hot Chocolate</span>
+      <span class="price">$3.00</span>
+    </div>
+    <div class="controls sizes">
+      <button type="button" class="chip active" data-size="Small (10 oz)" data-price="3" onclick="pickSize(this)">Small (10 oz) $3.00</button>
+      <button type="button" class="chip" data-size="Medium (12 oz)" data-price="4" onclick="pickSize(this)">Medium (12 oz) $4.00</button>
+    </div>
+    <div class="controls">
+      <button type="button" class="chip top-chip" data-top="Whipped Cream" onclick="toggleTop(this)">+ Whipped Cream ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Vegan Marshmallows" onclick="toggleTop(this)">+ Vegan Marshmallows ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Crushed Oreos" onclick="toggleTop(this)">+ Crushed Oreos ($0.50)</button>
+      <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card" data-drink="Classic Hot Chocolate with 3 Toppings">
+    <div class="row">
+      <span class="title">Classic Hot Chocolate with 3 Toppings</span>
+      <span class="price">$4.00</span>
+    </div>
+    <div class="controls sizes">
+      <button type="button" class="chip active" data-size="Small (10 oz)" data-price="4" onclick="pickSize(this)">Small (10 oz) $4.00</button>
+      <button type="button" class="chip" data-size="Medium (12 oz)" data-price="5" onclick="pickSize(this)">Medium (12 oz) $5.00</button>
+      <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card" data-drink="Mocha">
+    <div class="row">
+      <span class="title">Mocha</span>
+      <span class="price">$3.00</span>
+    </div>
+    <div class="controls sizes">
+      <button type="button" class="chip active" data-size="Small (10 oz)" data-price="3" onclick="pickSize(this)">Small (10 oz) $3.00</button>
+      <button type="button" class="chip" data-size="Medium (12 oz)" data-price="5" onclick="pickSize(this)">Medium (12 oz) $5.00</button>
+    </div>
+    <div class="controls">
+      <button type="button" class="chip top-chip" data-top="Whipped Cream" onclick="toggleTop(this)">+ Whipped Cream ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Vegan Marshmallows" onclick="toggleTop(this)">+ Vegan Marshmallows ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Candy Canes" onclick="toggleTop(this)">+ Candy Canes ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Crushed Oreos" onclick="toggleTop(this)">+ Crushed Oreos ($0.50)</button>
+      <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
+    </div>
+  </div>
+
+  <h2>Fresh Cookies</h2>
+
+  <div class="card">
+    <div class="row">
+      <span class="title">Mini Cookies (Chocolate Chip)</span>
+      <span class="price">$0.50</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn add-btn" onclick="addToCart('Mini Cookies (Chocolate Chip)', 0.5)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span class="title">Gingerbread Cookies</span>
+      <span class="price">$1.50</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn add-btn" onclick="addToCart('Gingerbread Cookies', 1.5)">Add to Cart</button>
+    </div>
+  </div>
+
+  <h2 id="cart-heading">Your Cart &amp; Delivery</h2>
+  <div class="card">
+    <div id="cart-list" class="sub" style="margin:0;">Your cart is empty. Tap Add to Cart on any item above.</div>
+    <input id="cust-name" placeholder="Your name" />
+    <input id="cust-address" placeholder="Delivery address" />
+    <input id="cust-contact" type="text" placeholder="Phone number or email" />
+    <textarea id="cust-notes" rows="2" placeholder="Notes (sugar, gate code, delivery time)"></textarea>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:0.82rem;color:var(--muted);">Optional crypto checkout:</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div id="ton-connect"></div>
+        <button id="connect-sol" type="button" onclick="connectSol()" style="background:#9945FF;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;font-size:0.9rem;">Connect Solana</button>
+      </div>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="bar">
+    <div class="bar-inner">
+      <div>
+        <div id="bar-meta" style="font-size:0.74rem;color:var(--muted);">Payment at delivery (0 items)</div>
+        <div id="total" style="font-size:1.1rem;font-weight:700;color:var(--accent);">$0.00</div>
+      </div>
+      <div class="bar-actions">
+        <button id="pay-ton" class="btn secondary" type="button" onclick="payTon()" disabled>Pay TON</button>
+        <button id="pay-sol" class="btn secondary" type="button" onclick="paySol()" disabled>Pay SOL</button>
+        <button id="place-cod" class="btn" type="button" onclick="placeCod()" disabled>Order (Payment at Delivery)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sol-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#2a1911;border:1px solid #e0a96d;border-radius:14px;max-width:360px;width:100%;padding:18px;text-align:center;color:#faf0e6;">
+      <h3 style="margin:0 0 6px;color:#e0a96d;">Pay with Solana (SOL)</h3>
+      <p id="sol-modal-sub" style="margin:0 0 12px;font-size:0.86rem;color:#cbb5a3;">Scan with Phantom, Solflare, or any Solana wallet.</p>
+      <img id="sol-qr" alt="Solana Pay QR" style="width:190px;height:190px;border-radius:10px;background:#fff;padding:8px;margin-bottom:10px;" />
+      <div id="sol-addr-box" style="font-size:0.74rem;word-break:break-all;background:#1c110b;border:1px solid #4a2f22;border-radius:8px;padding:8px;margin-bottom:10px;color:#e0a96d;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button type="button" onclick="copySolAddr()" class="btn secondary">Copy Address</button>
+        <a id="sol-phantom-link" href="#" target="_blank" rel="noopener" class="btn" style="text-decoration:none;background:#9945FF;color:#fff;">Open Phantom</a>
+        <button type="button" onclick="confirmSolOrder()" id="sol-confirm-btn" class="btn" style="display:none;width:100%;margin-top:4px;">I Sent the SOL (Submit Order)</button>
+        <button type="button" onclick="closeSolModal()" class="btn secondary" style="width:100%;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var BOT_USERNAME = "dcrorderbot";
+    var BOT_TOKEN = "9141268102:AAEZguyUDllwNrHVmujfVQhFzenOuA00E-A";
+    var ORDERS_CHAT_ID = "-1005874522188";
+
+    var cart = [];
+    var solProvider = null;
+    var solAddress = "";
+    var pendingSolAmount = "";
+
+    function money(n) { return "$" + n.toFixed(2); }
+    function setStatus(msg) { document.getElementById("status").textContent = msg; }
+    function scrollToCart() { document.getElementById("cart-heading").scrollIntoView({ behavior: "smooth" }); }
+
+    function updateCardPrice(card) {
+      var activeSize = card.querySelector(".sizes .chip.active");
+      var base = parseFloat(activeSize.getAttribute("data-price"));
+      var tops = card.querySelectorAll(".top-chip.active").length;
+      card.querySelector(".price").textContent = money(base + tops * 0.5);
+    }
+
+    function pickSize(btn) {
+      var card = btn.closest(".card");
+      card.querySelectorAll(".sizes .chip").forEach(function(c) { c.classList.remove("active"); });
+      btn.classList.add("active");
+      updateCardPrice(card);
+    }
+
+    function toggleTop(btn) {
+      btn.classList.toggle("active");
+      updateCardPrice(btn.closest(".card"));
+    }
+
+    function addDrink(btn) {
+      var card = btn.closest(".card");
+      var name = card.getAttribute("data-drink");
+      var activeSize = card.querySelector(".sizes .chip.active");
+      var sizeLabel = activeSize.getAttribute("data-size");
+      var base = parseFloat(activeSize.getAttribute("data-price"));
+      var topBtns = card.querySelectorAll(".top-chip.active");
+      var tops = [];
+      topBtns.forEach(function(b) { tops.push(b.getAttribute("data-top")); });
+      var unit = base + tops.length * 0.5;
+      var desc = name + " - " + sizeLabel + (tops.length ? " (+ " + tops.join(", ") + ")" : "");
+      addToCart(desc, unit);
+    }
+
+    function addToCart(desc, unitPrice) {
+      var existing = cart.find(function(item) { return item.desc === desc && item.price === unitPrice; });
+      if (existing) existing.qty += 1;
+      else cart.push({ desc: desc, price: unitPrice, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      var list = document.getElementById("cart-list");
+      var count = cart.reduce(function(a, b) { return a + b.qty; }, 0);
+      var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      document.getElementById("jump-cart").textContent = "Cart (" + count + ")";
+      document.getElementById("bar-meta").textContent = "Payment at delivery (" + count + (count === 1 ? " item)" : " items)");
+      document.getElementById("total").textContent = money(total);
+      document.getElementById("place-cod").disabled = count === 0;
+      document.getElementById("pay-ton").disabled = count === 0;
+      document.getElementById("pay-sol").disabled = count === 0;
+
+      if (count === 0) {
+        list.textContent = "Your cart is empty. Tap Add to Cart on any item above.";
+        return;
+      }
+
+      list.innerHTML = "";
+      cart.forEach(function(item, idx) {
+        var row = document.createElement("div");
+        row.className = "cart-item";
+
+        var label = document.createElement("span");
+        label.textContent = item.desc;
+
+        var box = document.createElement("span");
+        box.className = "qty-box";
+
+        var minus = document.createElement("button");
+        minus.className = "qty-btn";
+        minus.type = "button";
+        minus.textContent = "-";
+        minus.onclick = function() { changeQty(idx, -1); };
+
+        var qtyEl = document.createElement("strong");
+        qtyEl.textContent = String(item.qty);
+
+        var plus = document.createElement("button");
+        plus.className = "qty-btn";
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.onclick = function() { changeQty(idx, 1); };
+
+        var sub = document.createElement("span");
+        sub.textContent = " " + money(item.price * item.qty);
+
+        box.appendChild(minus);
+        box.appendChild(qtyEl);
+        box.appendChild(plus);
+        box.appendChild(sub);
+
+        row.appendChild(label);
+        row.appendChild(box);
+        list.appendChild(row);
+      });
+    }
+
+    function submitOrder(paymentMethod, txBoc) {
+      var name = document.getElementById("cust-name").value.trim() || "Customer";
+      var address = document.getElementById("cust-address").value.trim();
+      var contact = document.getElementById("cust-contact").value.trim();
+      var notes = document.getElementById("cust-notes").value.trim();
+      if (!address) {
+        setStatus("Enter a delivery address first.");
+        return;
+      }
+      var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      var itemLines = cart.map(function(i) { return "- " + i.qty + "x " + i.desc + " (" + money(i.price * i.qty) + ")"; }).join("\n");
+      var text = "New DCR Hot Chocolate Order\nName: " + name + "\nAddress: " + address + "\nContact: " + contact + "\n\n" + itemLines + "\n\nTotal: " + money(total) + "\nPayment: " + paymentMethod + (notes ? "\nNotes: " + notes : "") + (txBoc ? "\nTX: " + txBoc : "");
+
+      if (BOT_TOKEN && ORDERS_CHAT_ID) {
+        var tgApi = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+        fetch(tgApi, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: ORDERS_CHAT_ID, text: text })
+        }).catch(function() {});
+      }
+
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) tg.sendData(JSON.stringify({ name: name, address: address, items: itemLines, total: total.toFixed(2), paymentMethod: paymentMethod, notes: notes }));
+      setStatus("Order placed (" + paymentMethod + "). Total: " + money(total) + ".");
+      cart.length = 0;
+      renderCart();
+    }
+
+    function placeCod() {
+      submitOrder("Payment at delivery (Zelle 404-797-1723 / Cash App $SureshAtluri)", "");
+    }
+
+    var TON_RECEIVER_ADDRESS = "UQC0tx1vTTRG56asAV6RFnCB0Ozsu0yjw4YfrJNWwTo3P8U2";
+    var SOL_RECEIVER_ADDRESS = "FNvckLMm4qyzmWfp9Uqp2uw25e6vKFo3R7J1xYiCNthR";
+    var tonConnectUI = null;
+
+    function getSolProvider() {
+      if (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) {
+        return window.phantom.solana;
+      }
+      if (window.solflare && window.solflare.isSolflare) {
+        return window.solflare;
+      }
+      if (window.solana) {
+        return window.solana;
+      }
+      return null;
+    }
+
+    function updateSolButton() {
+      var btn = document.getElementById("connect-sol");
+      if (!btn) return;
+      if (solAddress) {
+        btn.textContent = "SOL: " + solAddress.slice(0, 4) + "..." + solAddress.slice(-4);
+      } else {
+        btn.textContent = "Connect Solana";
+      }
+    }
+
+    function openSolModal(solAmount) {
+      pendingSolAmount = solAmount || "";
+      var payUri = solAmount
+        ? "solana:" + SOL_RECEIVER_ADDRESS + "?amount=" + encodeURIComponent(solAmount) + "&label=" + encodeURIComponent("DCR Hot Chocolate")
+        : "solana:" + SOL_RECEIVER_ADDRESS;
+
+      document.getElementById("sol-qr").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(payUri);
+      document.getElementById("sol-addr-box").textContent = SOL_RECEIVER_ADDRESS;
+      document.getElementById("sol-modal-sub").textContent = solAmount
+        ? "Send exactly " + solAmount + " SOL to complete your order."
+        : "Scan or copy this address to pay with Solana.";
+      document.getElementById("sol-phantom-link").href =
+        "https://phantom.app/ul/browse/" + encodeURIComponent(window.location.href) + "?ref=" + encodeURIComponent(window.location.origin);
+      document.getElementById("sol-confirm-btn").style.display = solAmount ? "block" : "none";
+      document.getElementById("sol-modal").style.display = "flex";
+    }
+
+    function closeSolModal() {
+      document.getElementById("sol-modal").style.display = "none";
+    }
+
+    function copySolAddr() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SOL_RECEIVER_ADDRESS);
+      }
+      setStatus("Solana address copied!");
+    }
+
+    function confirmSolOrder() {
+      closeSolModal();
+      submitOrder("Solana (verify on-chain)", "Expected " + pendingSolAmount + " SOL to " + SOL_RECEIVER_ADDRESS);
+    }
+
+    function connectSol() {
+      var provider = getSolProvider();
+      if (provider && typeof provider.connect === "function") {
+        setStatus("Connecting Solana wallet...");
+        provider.connect().then(function(resp) {
+          solProvider = provider;
+          var pk = (resp && resp.publicKey) || provider.publicKey;
+          solAddress = pk ? pk.toString() : "";
+          updateSolButton();
+          setStatus(solAddress ? ("Connected Solana: " + solAddress) : "Solana wallet connected.");
+        }).catch(function() {
+          openSolModal("");
+        });
+        return;
+      }
+      openSolModal("");
+    }
+
+    function paySol() {
+      var address = document.getElementById("cust-address").value.trim();
+      if (!address) {
+        setStatus("Enter a delivery address first.");
+        return;
+      }
+      var totalUsd = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      if (totalUsd <= 0) {
+        setStatus("Add an item to your cart first.");
+        return;
+      }
+
+      setStatus("Checking live SOL/USD rate...");
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd")
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var solUsd = data && data.solana && data.solana.usd;
+          if (!solUsd) throw new Error("Rate unavailable");
+          var solAmount = (totalUsd / solUsd).toFixed(6);
+          setStatus("Ready: " + solAmount + " SOL.");
+          openSolModal(solAmount);
+        })
+        .catch(function() {
+          setStatus("SOL rate unavailable. Use Payment at Delivery instead.");
+        });
+    }
+
+    function payTon() {
+      if (!tonConnectUI || !TON_RECEIVER_ADDRESS || TON_RECEIVER_ADDRESS.indexOf("YOUR_") === 0) {
+        setStatus("Add your mainnet TON address in index.html first.");
+        return;
+      }
+      if (!tonConnectUI.connected) {
+        tonConnectUI.openModal();
+        return;
+      }
+      var totalUsd = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      setStatus("Checking live TON/USD rate...");
+      var priceApi = "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd";
+      fetch(priceApi).then(function(r) { return r.json(); }).then(function(data) {
+        var tonUsd = data["the-open-network"] && data["the-open-network"].usd;
+        if (!tonUsd) throw new Error("Rate unavailable");
+        var nanotons = String(Math.ceil((totalUsd / tonUsd) * 1e9));
+        return tonConnectUI.sendTransaction({
+          validUntil: Math.floor(Date.now() / 1000) + 300,
+          messages: [{ address: TON_RECEIVER_ADDRESS, amount: nanotons }]
+        });
+      }).then(function(tx) {
+        submitOrder("TON Wallet (verify on-chain)", (tx && tx.boc) || "");
+      }).catch(function() {
+        setStatus("TON payment canceled or rate unavailable. Use Payment at Delivery instead.");
+      });
+    }
+
+    (function() {
+      var s1 = document.createElement("script");
+      s1.src = "https://telegram.org/js/telegram-web-app.js";
+      s1.onload = function() {
+        var tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (u) {
+            var full = [u.first_name, u.last_name].filter(Boolean).join(" ");
+            if (full) document.getElementById("cust-name").value = full;
+          }
+        }
+      };
+      document.head.appendChild(s1);
+
+      var s2 = document.createElement("script");
+      s2.src = "https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js";
+      s2.onload = function() {
+        if (window.TON_CONNECT_UI) {
+          tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: new URL("tonconnect-manifest.json?v=2", window.location.href).toString(),
+            buttonRootId: "ton-connect",
+            actionsConfiguration: { twaReturnUrl: "https://t.me/" + BOT_USERNAME }
+          });
+        }
+      };
+      document.head.appendChild(s2);
+    })();
+  </script>
+</body>
+</html>
