@@ -423,24 +423,72 @@
         setStatus("Enter a delivery address first.");
         return;
       }
-      var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
-      var itemLines = cart.map(function(i) { return "- " + i.qty + "x " + i.desc + " (" + money(i.price * i.qty) + ")"; }).join("\n");
-      var text = "New DCR Hot Chocolate Order\nName: " + name + "\nAddress: " + address + "\nContact: " + contact + "\n\n" + itemLines + "\n\nTotal: " + money(total) + "\nPayment: " + paymentMethod + (notes ? "\nNotes: " + notes : "") + (txBoc ? "\nTX: " + txBoc : "");
-
-      if (BOT_TOKEN && ORDERS_CHAT_ID) {
-        var tgApi = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
-        fetch(tgApi, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: ORDERS_CHAT_ID, text: text })
-        }).catch(function() {});
+      if (!cart.length) {
+        setStatus("Your cart is empty.");
+        return;
       }
 
+      var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      var itemLines = cart.map(function(i) {
+        return "- " + i.qty + "x " + i.desc + " (" + money(i.price * i.qty) + ")";
+      }).join("\n");
+      var text =
+        "New DCR Hot Chocolate Order\n" +
+        "Name: " + name + "\n" +
+        "Address: " + address + "\n" +
+        "Contact: " + contact + "\n\n" +
+        itemLines + "\n\n" +
+        "Total: " + money(total) + "\n" +
+        "Payment: " + paymentMethod +
+        (notes ? "\nNotes: " + notes : "") +
+        (txBoc ? "\nTX: " + txBoc : "");
+
+      var payload = {
+        name: name,
+        address: address,
+        contact: contact,
+        items: itemLines,
+        total: total.toFixed(2),
+        paymentMethod: paymentMethod,
+        notes: notes
+      };
+
       var tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) tg.sendData(JSON.stringify({ name: name, address: address, items: itemLines, total: total.toFixed(2), paymentMethod: paymentMethod, notes: notes }));
-      setStatus("Order placed (" + paymentMethod + "). Total: " + money(total) + ".");
-      cart.length = 0;
-      renderCart();
+      if (tg && typeof tg.sendData === "function") {
+        try { tg.sendData(JSON.stringify(payload)); } catch (e) {}
+      }
+
+      if (!BOT_TOKEN || !ORDERS_CHAT_ID) {
+        setStatus("Missing BOT_TOKEN or ORDERS_CHAT_ID.");
+        return;
+      }
+
+      setStatus("Sending order to Telegram...");
+      var tgApi = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+
+      fetch(tgApi, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: ORDERS_CHAT_ID, text: text })
+      })
+        .then(function(res) {
+          return res.json().then(function(data) {
+            return { ok: res.ok, status: res.status, data: data };
+          });
+        })
+        .then(function(result) {
+          if (result.ok && result.data && result.data.ok) {
+            setStatus("Order sent! Total: " + money(total) + ".");
+            cart.length = 0;
+            renderCart();
+          } else {
+            var desc = (result.data && result.data.description) || ("HTTP " + result.status);
+            setStatus("Telegram error: " + desc);
+          }
+        })
+        .catch(function(err) {
+          setStatus("Network error sending order: " + (err && err.message ? err.message : "blocked"));
+        });
     }
 
     function placeCod() {
