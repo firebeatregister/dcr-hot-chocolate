@@ -470,7 +470,7 @@ var TON_RECEIVER_ADDRESS = "UQC0tx1vTTRG56asAV6RFnCB0Ozsu0yjw4YfrJNWwTo3P8U2";
       s2.onload = function() {
         if (window.TON_CONNECT_UI) {
           tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: new URL("tonconnect-manifest.json", window.location.href).toString(),
+            manifestUrl: new URL("tonconnect-manifest.json?v=2", window.location.href).toString(),
             buttonRootId: "ton-connect",
             actionsConfiguration: { twaReturnUrl: "https://t.me/" + BOT_USERNAME }
           });
