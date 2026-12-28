@@ -437,25 +437,47 @@
     var tonConnectUI = null;
 
     function getSolProvider() {
-      return (window.phantom && window.phantom.solana) || window.solana || null;
+      if (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) {
+        return window.phantom.solana;
+      }
+      if (window.solflare && window.solflare.isSolflare) {
+        return window.solflare;
+      }
+      if (window.solana) {
+        return window.solana;
+      }
+      return null;
+    }
+
+    function updateSolButton() {
+      var btn = document.getElementById("connect-sol");
+      if (!btn) return;
+      if (solAddress) {
+        btn.textContent = "SOL: " + solAddress.slice(0, 4) + "..." + solAddress.slice(-4);
+      } else {
+        btn.textContent = "Connect Solana";
+      }
     }
 
     function connectSol() {
       var provider = getSolProvider();
       if (!provider || typeof provider.connect !== "function") {
-        setStatus("No Solana wallet found. Open in Phantom browser or use Pay at Delivery.");
+        var browseUrl = encodeURIComponent(window.location.href);
+        var refUrl = encodeURIComponent(window.location.origin);
+        setStatus("No Solana extension here. Opening Phantom browse link...");
+        window.open("https://phantom.app/ul/browse/" + browseUrl + "?ref=" + refUrl, "_blank", "noopener");
         return;
       }
+
+      setStatus("Connecting Solana wallet...");
       provider.connect().then(function(resp) {
         solProvider = provider;
-        solAddress = resp && resp.publicKey ? resp.publicKey.toString() : "";
-        var btn = document.getElementById("connect-sol");
-        if (btn && solAddress) {
-          btn.textContent = "SOL: " + solAddress.slice(0, 4) + "..." + solAddress.slice(-4);
-        }
-        setStatus("Solana wallet connected.");
-      }).catch(function() {
-        setStatus("Solana wallet connection canceled.");
+        var pk = (resp && resp.publicKey) || provider.publicKey;
+        solAddress = pk ? pk.toString() : "";
+        updateSolButton();
+        setStatus(solAddress ? ("Connected Solana: " + solAddress) : "Solana wallet connected.");
+      }).catch(function(err) {
+        setStatus("Solana connection canceled: " + ((err && err.message) || "try again"));
       });
     }
 
@@ -463,11 +485,6 @@
       var address = document.getElementById("cust-address").value.trim();
       if (!address) {
         setStatus("Enter a delivery address first.");
-        return;
-      }
-      var provider = solProvider || getSolProvider();
-      if (!provider || typeof provider.connect !== "function") {
-        setStatus("No Solana wallet found. Open in Phantom browser or use Pay at Delivery.");
         return;
       }
       var totalUsd = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
@@ -478,47 +495,27 @@
 
       setStatus("Checking live SOL/USD rate...");
       var priceApi = "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd";
-      Promise.resolve()
-        .then(function() {
-          if (!solAddress && provider.publicKey) {
-            solAddress = provider.publicKey.toString();
-            return null;
-          }
-          if (!solAddress) {
-            return provider.connect().then(function(resp) {
-              solProvider = provider;
-              solAddress = resp && resp.publicKey ? resp.publicKey.toString() : "";
-              var btn = document.getElementById("connect-sol");
-              if (btn && solAddress) {
-                btn.textContent = "SOL: " + solAddress.slice(0, 4) + "..." + solAddress.slice(-4);
-              }
-            });
-          }
-        })
-        .then(function() { return fetch(priceApi); })
+      fetch(priceApi)
         .then(function(r) { return r.json(); })
         .then(function(data) {
           var solUsd = data && data.solana && data.solana.usd;
           if (!solUsd) throw new Error("Rate unavailable");
           var solAmount = (totalUsd / solUsd).toFixed(6);
-          if (typeof provider.request === "function") {
-            return provider.request({
-              method: "sendTransfer",
-              params: {
-                recipient: SOL_RECEIVER_ADDRESS,
-                lamports: Math.ceil((totalUsd / solUsd) * 1e9)
-              }
-            }).then(function(res) {
-              return (res && res.signature) || ("SOL " + solAmount + " from " + solAddress);
-            });
+
+          var provider = solProvider || getSolProvider();
+          if (!provider || typeof provider.signAndSendTransaction !== "function") {
+            var solPayUrl = "solana:" + SOL_RECEIVER_ADDRESS + "?amount=" + encodeURIComponent(solAmount) + "&label=" + encodeURIComponent("DCR Hot Chocolate");
+            setStatus("Opening wallet for " + solAmount + " SOL...");
+            window.location.href = solPayUrl;
+            submitOrder("Solana Pay request (verify on-chain)", solPayUrl);
+            return;
           }
-          return "SOL " + solAmount + " requested from " + solAddress;
-        })
-        .then(function(txRef) {
-          submitOrder("Solana Wallet (verify on-chain)", txRef || "");
+
+          setStatus("Solana extension detected; use Solana Pay or verify transfer of " + solAmount + " SOL.");
+          submitOrder("Solana Wallet (verify on-chain)", "Requested " + solAmount + " SOL to " + SOL_RECEIVER_ADDRESS);
         })
         .catch(function() {
-          setStatus("Solana payment canceled or rate unavailable. Use Payment at Delivery instead.");
+          setStatus("SOL rate unavailable. Use Payment at Delivery instead.");
         });
     }
 
