@@ -1,183 +1,484 @@
-      actionRow.className = "controls";
-      if (d.allowToppings) {
-        TOPPINGS.forEach((t) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "chip";
-          b.textContent = `+ ${t} ($0.50)`;
-          b.onclick = () => {
-            if (selectedToppings.has(t)) selectedToppings.delete(t);
-            else selectedToppings.add(t);
-            b.classList.toggle("active");
-            priceEl.textContent = money(d.sizes[selectedSize].price + selectedToppings.size * TOPPING_PRICE);
-          };
-          actionRow.appendChild(b);
-        });
-      }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DCR Hot Chocolate</title>
+  <style>
+    :root {
+      --bg: #1c110b;
+      --card: #2a1911;
+      --border: #4a2f22;
+      --text: #faf0e6;
+      --muted: #cbb5a3;
+      --accent: #e0a96d;
+      --accent-dark: #1c110b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 128px;
+      max-width: 540px;
+      margin-inline: auto;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { margin: 2px 0 4px; font-size: 1.5rem; color: var(--accent); }
+    .sub { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+    .cart-pill {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .notice {
+      background: #362015;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .pay-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pay-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #21130c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+    }
+    .pay-pill svg { width: 20px; height: 20px; flex-shrink: 0; }
+    h2 {
+      font-size: 0.92rem;
+      color: var(--accent);
+      margin: 18px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .title { font-weight: 600; font-size: 0.98rem; }
+    .price { color: var(--accent); font-weight: 700; font-size: 0.94rem; }
+    .controls { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #21130c;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-dark); border-color: var(--accent); font-weight: 700; }
+    .btn {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .add-btn { margin-left: auto; }
+    input, textarea {
+      width: 100%;
+      background: #21130c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .qty-box { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .qty-btn {
+      background: #21130c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .status { font-size: 0.84rem; color: var(--accent); margin-top: 8px; min-height: 18px; }
+    .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #130b07;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .bar-inner {
+      max-width: 540px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bar-actions { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>DCR Hot Chocolate</h1>
+      <p class="sub">Fresh drinks &amp; cookies delivered to your door.</p>
+    </div>
+    <button id="jump-cart" class="cart-pill" type="button" onclick="scrollToCart()">Cart (0)</button>
+  </div>
 
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "btn add-btn";
-      add.textContent = "Add to Cart";
-      add.onclick = () => {
-        const s = d.sizes[selectedSize];
-        const tops = Array.from(selectedToppings);
-        const unit = s.price + tops.length * TOPPING_PRICE;
-        const desc = `${d.name} - ${s.label}` + (tops.length ? ` (+ ${tops.join(", ")})` : "");
-        addToCart(desc, unit);
-      };
-      actionRow.appendChild(add);
-      card.appendChild(actionRow);
-      drinksEl.appendChild(card);
-    });
+  <div class="notice">
+    <strong>Payment at delivery:</strong> No payment is taken on this website. Optional TON Wallet checkout is below.
+    <div class="pay-badges">
+      <span class="pay-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#6D1ED4"/>
+          <path d="M12 4.5v2M12 17.5v2M7.5 7.8h9l-9 8.4h9" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Zelle: <strong>404-797-1723</strong></span>
+      </span>
+      <span class="pay-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#00D632"/>
+          <path d="M12.4 5.2v1.6c1.5.2 2.5.9 2.9 2l-1.6.7c-.3-.7-.9-1.1-1.8-1.1-.9 0-1.5.4-1.5 1s.5.9 1.8 1.2c2.1.5 3.3 1.3 3.3 3 0 1.5-1.1 2.5-2.8 2.8v1.6h-1.4v-1.6c-1.7-.2-2.9-1-3.3-2.3l1.7-.7c.3.9 1 1.4 2.1 1.4 1 0 1.7-.4 1.7-1.1 0-.6-.5-1-1.9-1.3-2-.5-3.1-1.3-3.1-2.9 0-1.4 1.1-2.4 2.7-2.7V5.2h1.2z" fill="#FFFFFF"/>
+        </svg>
+        <span>Cash App: <strong>$SureshAtluri</strong></span>
+      </span>
+    </div>
+  </div>
 
-    const cookiesEl = document.getElementById("cookies");
-    COOKIES.forEach((c) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML = `<div class="row"><span class="title">${c.name}</span><span class="price">${money(c.price)}</span></div>`;
-      const row = document.createElement("div");
-      row.className = "controls";
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "btn add-btn";
-      add.textContent = "Add to Cart";
-      add.onclick = () => addToCart(c.name, c.price);
-      row.appendChild(add);
-      card.appendChild(row);
-      cookiesEl.appendChild(card);
-    });
+  <h2>Signature Drinks</h2>
+
+  <div class="card" data-drink="Classic Hot Chocolate">
+    <div class="row">
+      <span class="title">Classic Hot Chocolate</span>
+      <span class="price">$3.00</span>
+    </div>
+    <div class="controls sizes">
+      <button type="button" class="chip active" data-size="Small (10 oz)" data-price="3" onclick="pickSize(this)">Small (10 oz) $3.00</button>
+      <button type="button" class="chip" data-size="Medium (12 oz)" data-price="4" onclick="pickSize(this)">Medium (12 oz) $4.00</button>
+    </div>
+    <div class="controls">
+      <button type="button" class="chip top-chip" data-top="Whipped Cream" onclick="toggleTop(this)">+ Whipped Cream ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Vegan Marshmallows" onclick="toggleTop(this)">+ Vegan Marshmallows ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Candy Canes" onclick="toggleTop(this)">+ Candy Canes ($0.50)</button>
+      <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card" data-drink="Classic Hot Chocolate with 3 Toppings">
+    <div class="row">
+      <span class="title">Classic Hot Chocolate with 3 Toppings</span>
+      <span class="price">$4.00</span>
+    </div>
+    <div class="controls sizes">
+      <button type="button" class="chip active" data-size="Small (10 oz)" data-price="4" onclick="pickSize(this)">Small (10 oz) $4.00</button>
+      <button type="button" class="chip" data-size="Medium (12 oz)" data-price="5" onclick="pickSize(this)">Medium (12 oz) $5.00</button>
+      <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card" data-drink="Mocha">
+    <div class="row">
+      <span class="title">Mocha</span>
+      <span class="price">$3.00</span>
+    </div>
+    <div class="controls sizes">
+      <button type="button" class="chip active" data-size="Small (10 oz)" data-price="3" onclick="pickSize(this)">Small (10 oz) $3.00</button>
+      <button type="button" class="chip" data-size="Medium (12 oz)" data-price="5" onclick="pickSize(this)">Medium (12 oz) $5.00</button>
+    </div>
+    <div class="controls">
+      <button type="button" class="chip top-chip" data-top="Whipped Cream" onclick="toggleTop(this)">+ Whipped Cream ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Vegan Marshmallows" onclick="toggleTop(this)">+ Vegan Marshmallows ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Candy Canes" onclick="toggleTop(this)">+ Candy Canes ($0.50)</button>
+      <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
+    </div>
+  </div>
+
+  <h2>Fresh Cookies</h2>
+
+  <div class="card">
+    <div class="row">
+      <span class="title">Mini Cookies (Chocolate Chip)</span>
+      <span class="price">$0.50</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn add-btn" onclick="addToCart('Mini Cookies (Chocolate Chip)', 0.5)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span class="title">Gingerbread Cookies</span>
+      <span class="price">$1.50</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn add-btn" onclick="addToCart('Gingerbread Cookies', 1.5)">Add to Cart</button>
+    </div>
+  </div>
+
+  <h2 id="cart-heading">Your Cart &amp; Delivery</h2>
+  <div class="card">
+    <div id="cart-list" class="sub" style="margin:0;">Your cart is empty. Tap Add to Cart on any item above.</div>
+    <input id="cust-name" placeholder="Your name" />
+    <input id="cust-address" placeholder="Delivery address" />
+    <textarea id="cust-notes" rows="2" placeholder="Notes (sugar, gate code, delivery time)"></textarea>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:0.82rem;color:var(--muted);">Optional crypto checkout:</span>
+      <div id="ton-connect"></div>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="bar">
+    <div class="bar-inner">
+      <div>
+        <div id="bar-meta" style="font-size:0.74rem;color:var(--muted);">Payment at delivery (0 items)</div>
+        <div id="total" style="font-size:1.1rem;font-weight:700;color:var(--accent);">$0.00</div>
+      </div>
+      <div class="bar-actions">
+        <button id="pay-ton" class="btn secondary" type="button" onclick="payTon()" disabled>Pay TON</button>
+        <button id="place-cod" class="btn" type="button" onclick="placeCod()" disabled>Order (Payment at Delivery)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var BOT_USERNAME = "YOUR_BOT_USERNAME";
+    var BOT_TOKEN = "";
+    var ORDERS_CHAT_ID = "";
+    var TON_RECEIVER_ADDRESS = "YOUR_TON_MAINNET_ADDRESS";
+
+    var cart = [];
+    function money(n) { return "$" + n.toFixed(2); }
+    function setStatus(msg) { document.getElementById("status").textContent = msg; }
+    function scrollToCart() { document.getElementById("cart-heading").scrollIntoView({ behavior: "smooth" }); }
+
+    function updateCardPrice(card) {
+      var activeSize = card.querySelector(".sizes .chip.active");
+      var base = parseFloat(activeSize.getAttribute("data-price"));
+      var tops = card.querySelectorAll(".top-chip.active").length;
+      card.querySelector(".price").textContent = money(base + tops * 0.5);
+    }
+
+    function pickSize(btn) {
+      var card = btn.closest(".card");
+      card.querySelectorAll(".sizes .chip").forEach(function(c) { c.classList.remove("active"); });
+      btn.classList.add("active");
+      updateCardPrice(card);
+    }
+
+    function toggleTop(btn) {
+      btn.classList.toggle("active");
+      updateCardPrice(btn.closest(".card"));
+    }
+
+    function addDrink(btn) {
+      var card = btn.closest(".card");
+      var name = card.getAttribute("data-drink");
+      var activeSize = card.querySelector(".sizes .chip.active");
+      var sizeLabel = activeSize.getAttribute("data-size");
+      var base = parseFloat(activeSize.getAttribute("data-price"));
+      var topBtns = card.querySelectorAll(".top-chip.active");
+      var tops = [];
+      topBtns.forEach(function(b) { tops.push(b.getAttribute("data-top")); });
+      var unit = base + tops.length * 0.5;
+      var desc = name + " - " + sizeLabel + (tops.length ? " (+ " + tops.join(", ") + ")" : "");
+      addToCart(desc, unit);
+    }
+
+    function addToCart(desc, unitPrice) {
+      var existing = cart.find(function(item) { return item.desc === desc && item.price === unitPrice; });
+      if (existing) existing.qty += 1;
+      else cart.push({ desc: desc, price: unitPrice, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
 
     function renderCart() {
-      const list = document.getElementById("cart-list");
-      const count = cart.reduce((a, b) => a + b.qty, 0);
-      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-      document.getElementById("jump-cart").textContent = `Cart (${count})`;
-      document.getElementById("bar-meta").textContent = `Payment at delivery (${count} ${count === 1 ? "item" : "items"})`;
+      var list = document.getElementById("cart-list");
+      var count = cart.reduce(function(a, b) { return a + b.qty; }, 0);
+      var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      document.getElementById("jump-cart").textContent = "Cart (" + count + ")";
+      document.getElementById("bar-meta").textContent = "Payment at delivery (" + count + (count === 1 ? " item)" : " items)");
       document.getElementById("total").textContent = money(total);
       document.getElementById("place-cod").disabled = count === 0;
       document.getElementById("pay-ton").disabled = count === 0;
 
       if (count === 0) {
-        list.textContent = "Your cart is empty. Tap Add on any item above.";
+        list.textContent = "Your cart is empty. Tap Add to Cart on any item above.";
         return;
       }
 
       list.innerHTML = "";
-      cart.forEach((item, idx) => {
-        const row = document.createElement("div");
+      cart.forEach(function(item, idx) {
+        var row = document.createElement("div");
         row.className = "cart-item";
-        row.innerHTML = `<span>${item.desc}</span><span class="qty-box"><button class="qty-btn minus" type="button">-</button><strong>${item.qty}</strong><button class="qty-btn plus" type="button">+</button> <span>${money(item.price * item.qty)}</span></span>`;
-        row.querySelector(".minus").onclick = () => {
-          item.qty -= 1;
-          if (item.qty <= 0) cart.splice(idx, 1);
-          renderCart();
-        };
-        row.querySelector(".plus").onclick = () => {
-          item.qty += 1;
-          renderCart();
-        };
+
+        var label = document.createElement("span");
+        label.textContent = item.desc;
+
+        var box = document.createElement("span");
+        box.className = "qty-box";
+
+        var minus = document.createElement("button");
+        minus.className = "qty-btn";
+        minus.type = "button";
+        minus.textContent = "-";
+        minus.onclick = function() { changeQty(idx, -1); };
+
+        var qtyEl = document.createElement("strong");
+        qtyEl.textContent = String(item.qty);
+
+        var plus = document.createElement("button");
+        plus.className = "qty-btn";
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.onclick = function() { changeQty(idx, 1); };
+
+        var sub = document.createElement("span");
+        sub.textContent = " " + money(item.price * item.qty);
+
+        box.appendChild(minus);
+        box.appendChild(qtyEl);
+        box.appendChild(plus);
+        box.appendChild(sub);
+
+        row.appendChild(label);
+        row.appendChild(box);
         list.appendChild(row);
       });
     }
 
-    function loadScript(src, onload) {
-      const s = document.createElement("script");
-      s.src = src;
-      if (onload) s.onload = onload;
-      document.head.appendChild(s);
-    }
-
-    let tonConnectUI = null;
-    const manifestUrl = new URL("tonconnect-manifest.json", window.location.href).toString();
-
-    loadScript(["https:/", "telegram.org", "js", "telegram-web-app.js"].join("/"), () => {
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) {
-        tg.ready();
-        tg.expand();
-        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if (u) {
-          const full = [u.first_name, u.last_name].filter(Boolean).join(" ");
-          if (full) document.getElementById("cust-name").value = full;
-        }
-      }
-    });
-
-    loadScript(["https:/", "unpkg.com", "@tonconnect", "ui@latest", "dist", "tonconnect-ui.min.js"].join("/"), () => {
-      if (window.TON_CONNECT_UI) {
-        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-          manifestUrl,
-          buttonRootId: "ton-connect",
-          actionsConfiguration: { twaReturnUrl: ["https:/", "t.me", BOT_USERNAME].join("/") }
-        });
-      }
-    });
-
-    async function submitOrder(paymentMethod, txBoc = "") {
-      const name = document.getElementById("cust-name").value.trim() || "Customer";
-      const address = document.getElementById("cust-address").value.trim();
-      const notes = document.getElementById("cust-notes").value.trim();
+    function submitOrder(paymentMethod, txBoc) {
+      var name = document.getElementById("cust-name").value.trim() || "Customer";
+      var address = document.getElementById("cust-address").value.trim();
+      var notes = document.getElementById("cust-notes").value.trim();
       if (!address) {
         setStatus("Enter a delivery address first.");
         return;
       }
-      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-      const payload = {
-        time: new Date().toISOString(),
-        name,
-        address,
-        items: cart.map((i) => `${i.qty}x ${i.desc} (${money(i.price * i.qty)})`).join(" | "),
-        total: total.toFixed(2),
-        paymentMethod,
-        txBoc,
-        notes
-      };
-      if (SHEET_WEBHOOK_URL) {
-        await fetch(SHEET_WEBHOOK_URL, {
+      var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      var itemLines = cart.map(function(i) { return "- " + i.qty + "x " + i.desc + " (" + money(i.price * i.qty) + ")"; }).join("\n");
+      var text = "New DCR Hot Chocolate Order\nName: " + name + "\nAddress: " + address + "\n\n" + itemLines + "\n\nTotal: " + money(total) + "\nPayment: " + paymentMethod + (notes ? "\nNotes: " + notes : "") + (txBoc ? "\nTX: " + txBoc : "");
+
+      if (BOT_TOKEN && ORDERS_CHAT_ID) {
+        var tgApi = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+        fetch(tgApi, {
           method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify(payload)
-        }).catch(() => {});
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: ORDERS_CHAT_ID, text: text })
+        }).catch(function() {});
       }
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg) tg.sendData(JSON.stringify(payload));
-      setStatus(`Order sent (${paymentMethod}). Total: ${money(total)}.`);
+
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) tg.sendData(JSON.stringify({ name: name, address: address, items: itemLines, total: total.toFixed(2), paymentMethod: paymentMethod, notes: notes }));
+      setStatus("Order placed (" + paymentMethod + "). Total: " + money(total) + ".");
       cart.length = 0;
       renderCart();
     }
 
-    document.getElementById("place-cod").onclick = () => {
-      submitOrder("Payment at delivery (Zelle 404-797-1723 / Cash App $SureshAtluri)");
-    };
+    function placeCod() {
+      submitOrder("Payment at delivery (Zelle 404-797-1723 / Cash App $SureshAtluri)", "");
+    }
 
-    document.getElementById("pay-ton").onclick = async () => {
-      if (!tonConnectUI || !TON_RECEIVER_ADDRESS || TON_RECEIVER_ADDRESS.startsWith("YOUR_")) {
+    var tonConnectUI = null;
+    function payTon() {
+      if (!tonConnectUI || !TON_RECEIVER_ADDRESS || TON_RECEIVER_ADDRESS.indexOf("YOUR_") === 0) {
         setStatus("Add your mainnet TON address in index.html first.");
         return;
       }
       if (!tonConnectUI.connected) {
-        await tonConnectUI.openModal();
+        tonConnectUI.openModal();
         return;
       }
-      const totalUsd = cart.reduce((a, b) => a + b.price * b.qty, 0);
-      try {
-        setStatus("Checking live TON/USD rate...");
-        const priceApi = ["https:/", "https://coingecko.com", "api", "v3", "simple", "price?ids=the-open-network&vs_currencies=usd"].join("/");
-        const res = await fetch(priceApi);
-        const data = await res.json();
-        const tonUsd = data["the-open-network"] && data["the-open-network"].usd;
+      var totalUsd = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      setStatus("Checking live TON/USD rate...");
+      var priceApi = "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd";
+      fetch(priceApi).then(function(r) { return r.json(); }).then(function(data) {
+        var tonUsd = data["the-open-network"] && data["the-open-network"].usd;
         if (!tonUsd) throw new Error("Rate unavailable");
-        const nanotons = String(Math.ceil((totalUsd / tonUsd) * 1e9));
-        const tx = await tonConnectUI.sendTransaction({
+        var nanotons = String(Math.ceil((totalUsd / tonUsd) * 1e9));
+        return tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
           messages: [{ address: TON_RECEIVER_ADDRESS, amount: nanotons }]
         });
-        await submitOrder("TON Wallet (verify on-chain)", tx.boc || "");
-      } catch (e) {
+      }).then(function(tx) {
+        submitOrder("TON Wallet (verify on-chain)", (tx && tx.boc) || "");
+      }).catch(function() {
         setStatus("TON payment canceled or rate unavailable. Use Payment at Delivery instead.");
-      }
-    };
+      });
+    }
+
+    (function() {
+      var s1 = document.createElement("script");
+      s1.src = "https://telegram.org/js/telegram-web-app.js";
+      s1.onload = function() {
+        var tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (u) {
+            var full = [u.first_name, u.last_name].filter(Boolean).join(" ");
+            if (full) document.getElementById("cust-name").value = full;
+          }
+        }
+      };
+      document.head.appendChild(s1);
+
+      var s2 = document.createElement("script");
+      s2.src = "https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js";
+      s2.onload = function() {
+        if (window.TON_CONNECT_UI) {
+          tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: new URL("tonconnect-manifest.json", window.location.href).toString(),
+            buttonRootId: "ton-connect",
+            actionsConfiguration: { twaReturnUrl: "https://t.me/" + BOT_USERNAME }
+          });
+        }
+      };
+      document.head.appendChild(s2);
+    })();
   </script>
 </body>
 </html>
