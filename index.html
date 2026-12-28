@@ -392,6 +392,7 @@ var ORDERS_CHAT_ID = "-1005874522188";
     function submitOrder(paymentMethod, txBoc) {
       var name = document.getElementById("cust-name").value.trim() || "Customer";
       var address = document.getElementById("cust-address").value.trim();
+      var contact = document.getElementById("cust-contact").value.trim();
       var notes = document.getElementById("cust-notes").value.trim();
       if (!address) {
         setStatus("Enter a delivery address first.");
@@ -399,7 +400,7 @@ var ORDERS_CHAT_ID = "-1005874522188";
       }
       var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
       var itemLines = cart.map(function(i) { return "- " + i.qty + "x " + i.desc + " (" + money(i.price * i.qty) + ")"; }).join("\n");
-      var text = "New DCR Hot Chocolate Order\nName: " + name + "\nAddress: " + address + "\n\n" + itemLines + "\n\nTotal: " + money(total) + "\nPayment: " + paymentMethod + (notes ? "\nNotes: " + notes : "") + (txBoc ? "\nTX: " + txBoc : "");
+      var text = "New DCR Hot Chocolate Order\nName: " + name + "\nAddress: " + address +"\nContact: " + contact + "\n\n" + itemLines + "\n\nTotal: " + money(total) + "\nPayment: " + paymentMethod + (notes ? "\nNotes: " + notes : "") + (txBoc ? "\nTX: " + txBoc : "");
 
       if (BOT_TOKEN && ORDERS_CHAT_ID) {
         var tgApi = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
