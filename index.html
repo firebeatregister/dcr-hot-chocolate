@@ -26,8 +26,20 @@
       max-width: 540px;
       margin-inline: auto;
     }
-    h1 { margin: 2px 0 4px; font-size: 1.55rem; color: var(--accent); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { margin: 2px 0 4px; font-size: 1.5rem; color: var(--accent); }
     .sub { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+    .cart-pill {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .notice {
       background: #362015;
       border: 1px solid var(--accent);
@@ -37,6 +49,18 @@
       line-height: 1.45;
       margin-bottom: 16px;
     }
+    .pay-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pay-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #21130c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+    }
+    .pay-pill svg { width: 20px; height: 20px; flex-shrink: 0; }
     h2 {
       font-size: 0.92rem;
       color: var(--accent);
@@ -93,17 +117,20 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.86rem;
-      padding: 6px 0;
+      padding: 7px 0;
       border-bottom: 1px solid var(--border);
       gap: 8px;
     }
-    .remove {
-      background: transparent;
-      color: var(--muted);
+    .qty-box { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .qty-btn {
+      background: #21130c;
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 2px 7px;
+      width: 24px;
+      height: 24px;
       cursor: pointer;
+      font-weight: 700;
     }
     .status { font-size: 0.84rem; color: var(--accent); margin-top: 8px; min-height: 18px; }
     .bar {
@@ -128,11 +155,32 @@
   </style>
 </head>
 <body>
-  <h1>DCR Hot Chocolate</h1>
-  <p class="sub">Fresh drinks &amp; cookies delivered to your door.</p>
+  <div class="top">
+    <div>
+      <h1>DCR Hot Chocolate</h1>
+      <p class="sub">Fresh drinks &amp; cookies delivered to your door.</p>
+    </div>
+    <button id="jump-cart" class="cart-pill" type="button">Cart (0)</button>
+  </div>
 
   <div class="notice">
-    <strong>Pay on delivery (default):</strong> No card taken online. Pay when we deliver via Zelle (<strong>404-797-1723</strong>) or Cash App (<strong>$SureshAtluri</strong>). Optional TON Wallet payment is below.
+    <strong>Payment at delivery:</strong> No payment is taken on this website. Optional TON Wallet checkout is below.
+    <div class="pay-badges">
+      <span class="pay-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#6D1ED4"/>
+          <path d="M12 4.5v2M12 17.5v2M7.5 7.8h9l-9 8.4h9" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Zelle: <strong>404-797-1723</strong></span>
+      </span>
+      <span class="pay-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#00D632"/>
+          <path d="M12.4 5.2v1.6c1.5.2 2.5.9 2.9 2l-1.6.7c-.3-.7-.9-1.1-1.8-1.1-.9 0-1.5.4-1.5 1s.5.9 1.8 1.2c2.1.5 3.3 1.3 3.3 3 0 1.5-1.1 2.5-2.8 2.8v1.6h-1.4v-1.6c-1.7-.2-2.9-1-3.3-2.3l1.7-.7c.3.9 1 1.4 2.1 1.4 1 0 1.7-.4 1.7-1.1 0-.6-.5-1-1.9-1.3-2-.5-3.1-1.3-3.1-2.9 0-1.4 1.1-2.4 2.7-2.7V5.2h1.2z" fill="#FFFFFF"/>
+        </svg>
+        <span>Cash App: <strong>$SureshAtluri</strong></span>
+      </span>
+    </div>
   </div>
 
   <h2>Signature Drinks</h2>
@@ -141,9 +189,9 @@
   <h2>Fresh Cookies</h2>
   <div id="cookies"></div>
 
-  <h2>Cart &amp; Delivery</h2>
+  <h2 id="cart-heading">Your Cart &amp; Delivery</h2>
   <div class="card">
-    <div id="cart-list" class="sub" style="margin:0;">No items added yet.</div>
+    <div id="cart-list" class="sub" style="margin:0;">Your cart is empty. Tap Add on any item above.</div>
     <input id="cust-name" placeholder="Your name" />
     <input id="cust-address" placeholder="Delivery address" />
     <textarea id="cust-notes" rows="2" placeholder="Notes (sugar, gate code, delivery time)"></textarea>
@@ -157,12 +205,12 @@
   <div class="bar">
     <div class="bar-inner">
       <div>
-        <div style="font-size:0.74rem;color:var(--muted);">Order total</div>
+        <div id="bar-meta" style="font-size:0.74rem;color:var(--muted);">Payment at delivery (0 items)</div>
         <div id="total" style="font-size:1.1rem;font-weight:700;color:var(--accent);">$0.00</div>
       </div>
       <div class="bar-actions">
-        <button id="pay-ton" class="btn secondary" disabled>Pay TON</button>
-        <button id="place-cod" class="btn" disabled>Order (Pay on Delivery)</button>
+        <button id="pay-ton" class="btn secondary" type="button" disabled>Pay TON</button>
+        <button id="place-cod" class="btn" type="button" disabled>Order (Payment at Delivery)</button>
       </div>
     </div>
   </div>
@@ -173,24 +221,27 @@
     const SHEET_WEBHOOK_URL = "";
 
     const manifestUrl = new URL("tonconnect-manifest.json", window.location.href).toString();
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      const u = tg.initDataUnsafe?.user;
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (u) {
         const full = [u.first_name, u.last_name].filter(Boolean).join(" ");
         if (full) document.getElementById("cust-name").value = full;
       }
     }
 
-    const tonConnectUI = window.TON_CONNECT_UI
-      ? new TON_CONNECT_UI.TonConnectUI({
+    let tonConnectUI = null;
+    try {
+      if (window.TON_CONNECT_UI) {
+        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
           manifestUrl,
           buttonRootId: "ton-connect",
-          actionsConfiguration: { twaReturnUrl: `https://t.me{BOT_USERNAME}` }
-        })
-      : null;
+          actionsConfiguration: { twaReturnUrl: "https://t.me" + BOT_USERNAME }
+        });
+      }
+    } catch (e) {}
 
     const TOPPINGS = ["Whipped Cream", "Vegan Marshmallows", "Candy Canes"];
     const TOPPING_PRICE = 0.5;
@@ -229,70 +280,21 @@
     const money = (n) => "$" + n.toFixed(2);
     const setStatus = (msg) => { document.getElementById("status").textContent = msg; };
 
+    function addToCart(desc, unitPrice) {
+      const existing = cart.find((item) => item.desc === desc && item.price === unitPrice);
+      if (existing) existing.qty += 1;
+      else cart.push({ desc, price: unitPrice, qty: 1 });
+      renderCart();
+    }
+
+    document.getElementById("jump-cart").onclick = () => {
+      document.getElementById("cart-heading").scrollIntoView({ behavior: "smooth" });
+    };
+
     const drinksEl = document.getElementById("drinks");
     DRINKS.forEach((d) => {
       let selectedSize = 0;
       const selectedToppings = new Set();
       const card = document.createElement("div");
       card.className = "card";
-      card.innerHTML = `<div class="row"><span class="title">${d.name}</span><span class="price">${money(d.sizes[0].price)}</span></div>`;
-      const priceEl = card.querySelector(".price");
 
-      const sizeRow = document.createElement("div");
-      sizeRow.className = "controls";
-      d.sizes.forEach((s, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip" + (i === 0 ? " active" : "");
-        b.textContent = `${s.label} ${money(s.price)}`;
-        b.onclick = () => {
-          selectedSize = i;
-          [...sizeRow.children].forEach((c, ci) => c.classList.toggle("active", ci === i));
-          priceEl.textContent = money(s.price + selectedToppings.size * TOPPING_PRICE);
-        };
-        sizeRow.appendChild(b);
-      });
-      card.appendChild(sizeRow);
-
-      const actionRow = document.createElement("div");
-      actionRow.className = "controls";
-      if (d.allowToppings) {
-        TOPPINGS.forEach((t) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "chip";
-          b.textContent = `+ ${t} ($0.50)`;
-          b.onclick = () => {
-            if (selectedToppings.has(t)) selectedToppings.delete(t);
-            else selectedToppings.add(t);
-            b.classList.toggle("active");
-            priceEl.textContent = money(d.sizes[selectedSize].price + selectedToppings.size * TOPPING_PRICE);
-          };
-          actionRow.appendChild(b);
-        });
-      }
-
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "btn add-btn";
-      add.textContent = "Add";
-      add.onclick = () => {
-        const s = d.sizes[selectedSize];
-        const tops = [...selectedToppings];
-        const unit = s.price + tops.length * TOPPING_PRICE;
-        const desc = `${d.name} - ${s.label}` + (tops.length ? ` (+ ${tops.join(", ")})` : "");
-        cart.push({ desc, price: unit });
-        renderCart();
-      };
-      actionRow.appendChild(add);
-      card.appendChild(actionRow);
-      drinksEl.appendChild(card);
-    });
-
-    const cookiesEl = document.getElementById("cookies");
-    COOKIES.forEach((c) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML = `<div class="row"><span class="title">${c.name}</span><span class="price">${money(c.price)}</span></div>`;
-      const row = document.createElement("div");
-      row.className = "controls";
