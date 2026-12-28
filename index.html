@@ -4,8 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DCR Hot Chocolate</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #1c110b;
@@ -220,29 +218,6 @@
     const TON_RECEIVER_ADDRESS = "YOUR_TON_MAINNET_ADDRESS";
     const SHEET_WEBHOOK_URL = "";
 
-    const manifestUrl = new URL("tonconnect-manifest.json", window.location.href).toString();
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (u) {
-        const full = [u.first_name, u.last_name].filter(Boolean).join(" ");
-        if (full) document.getElementById("cust-name").value = full;
-      }
-    }
-
-    let tonConnectUI = null;
-    try {
-      if (window.TON_CONNECT_UI) {
-        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-          manifestUrl,
-          buttonRootId: "ton-connect",
-          actionsConfiguration: { twaReturnUrl: "https://t.me" + BOT_USERNAME }
-        });
-      }
-    } catch (e) {}
-
     const TOPPINGS = ["Whipped Cream", "Vegan Marshmallows", "Candy Canes"];
     const TOPPING_PRICE = 0.5;
     const DRINKS = [
@@ -295,6 +270,26 @@
     DRINKS.forEach((d) => {
       let selectedSize = 0;
       const selectedToppings = new Set();
+
       const card = document.createElement("div");
       card.className = "card";
+      card.innerHTML = `<div class="row"><span class="title">${d.name}</span><span class="price">${money(d.sizes[0].price)}</span></div>`;
+      const priceEl = card.querySelector(".price");
 
+      const sizeRow = document.createElement("div");
+      sizeRow.className = "controls";
+      d.sizes.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (i === 0 ? " active" : "");
+        b.textContent = `${s.label} ${money(s.price)}`;
+        b.onclick = () => {
+          selectedSize = i;
+          Array.from(sizeRow.children).forEach((c, ci) => c.classList.toggle("active", ci === i));
+          priceEl.textContent = money(s.price + selectedToppings.size * TOPPING_PRICE);
+        };
+        sizeRow.appendChild(b);
+      });
+      card.appendChild(sizeRow);
+
+      const actionRow = document.createElement("div");
