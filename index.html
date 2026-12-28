@@ -162,7 +162,7 @@
   </div>
 
   <div class="notice">
-    <strong>Payment at delivery:</strong> No payment is taken on this website. Optional TON Wallet checkout is below.
+    <strong>Payment at delivery:</strong> No payment is taken on this website. Optional TON &amp; Solana Wallet checkout is below.
     <div class="pay-badges">
       <span class="pay-pill">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -196,6 +196,7 @@
       <button type="button" class="chip top-chip" data-top="Whipped Cream" onclick="toggleTop(this)">+ Whipped Cream ($0.50)</button>
       <button type="button" class="chip top-chip" data-top="Vegan Marshmallows" onclick="toggleTop(this)">+ Vegan Marshmallows ($0.50)</button>
       <button type="button" class="chip top-chip" data-top="Candy Canes" onclick="toggleTop(this)">+ Candy Canes ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Crushed Oreos" onclick="toggleTop(this)">+ Crushed Oreos ($0.50)</button>
       <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
     </div>
   </div>
@@ -225,6 +226,7 @@
       <button type="button" class="chip top-chip" data-top="Whipped Cream" onclick="toggleTop(this)">+ Whipped Cream ($0.50)</button>
       <button type="button" class="chip top-chip" data-top="Vegan Marshmallows" onclick="toggleTop(this)">+ Vegan Marshmallows ($0.50)</button>
       <button type="button" class="chip top-chip" data-top="Candy Canes" onclick="toggleTop(this)">+ Candy Canes ($0.50)</button>
+      <button type="button" class="chip top-chip" data-top="Crushed Oreos" onclick="toggleTop(this)">+ Crushed Oreos ($0.50)</button>
       <button type="button" class="btn add-btn" onclick="addDrink(this)">Add to Cart</button>
     </div>
   </div>
@@ -260,7 +262,10 @@
     <textarea id="cust-notes" rows="2" placeholder="Notes (sugar, gate code, delivery time)"></textarea>
     <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <span style="font-size:0.82rem;color:var(--muted);">Optional crypto checkout:</span>
-      <div id="ton-connect"></div><button id="connect-sol" type="button" onclick="connectSol()" style="background:#9945FF;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;font-size:0.9rem;">Connect Solana</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div id="ton-connect"></div>
+        <button id="connect-sol" type="button" onclick="connectSol()" style="background:#9945FF;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;font-size:0.9rem;">Connect Solana</button>
+      </div>
     </div>
     <div id="status" class="status"></div>
   </div>
@@ -280,11 +285,14 @@
   </div>
 
   <script>
-   var BOT_USERNAME = "dcrorderbot";
-var BOT_TOKEN = "9141268102:AAEZguyUDllwNrHVmujfVQhFzenOuA00E-A";
-var ORDERS_CHAT_ID = "-1005874522188";
+    var BOT_USERNAME = "dcrorderbot";
+    var BOT_TOKEN = "9141268102:AAEZguyUDllwNrHVmujfVQhFzenOuA00E-A";
+    var ORDERS_CHAT_ID = "-1005874522188";
 
     var cart = [];
+    var solProvider = null;
+    var solAddress = "";
+
     function money(n) { return "$" + n.toFixed(2); }
     function setStatus(msg) { document.getElementById("status").textContent = msg; }
     function scrollToCart() { document.getElementById("cart-heading").scrollIntoView({ behavior: "smooth" }); }
@@ -327,7 +335,6 @@ var ORDERS_CHAT_ID = "-1005874522188";
       if (existing) existing.qty += 1;
       else cart.push({ desc: desc, price: unitPrice, qty: 1 });
       renderCart();
-      
     }
 
     function changeQty(idx, delta) {
@@ -403,7 +410,7 @@ var ORDERS_CHAT_ID = "-1005874522188";
       }
       var total = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
       var itemLines = cart.map(function(i) { return "- " + i.qty + "x " + i.desc + " (" + money(i.price * i.qty) + ")"; }).join("\n");
-      var text = "New DCR Hot Chocolate Order\nName: " + name + "\nAddress: " + address +"\nContact: " + contact + "\n\n" + itemLines + "\n\nTotal: " + money(total) + "\nPayment: " + paymentMethod + (notes ? "\nNotes: " + notes : "") + (txBoc ? "\nTX: " + txBoc : "");
+      var text = "New DCR Hot Chocolate Order\nName: " + name + "\nAddress: " + address + "\nContact: " + contact + "\n\n" + itemLines + "\n\nTotal: " + money(total) + "\nPayment: " + paymentMethod + (notes ? "\nNotes: " + notes : "") + (txBoc ? "\nTX: " + txBoc : "");
 
       if (BOT_TOKEN && ORDERS_CHAT_ID) {
         var tgApi = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
@@ -424,9 +431,97 @@ var ORDERS_CHAT_ID = "-1005874522188";
     function placeCod() {
       submitOrder("Payment at delivery (Zelle 404-797-1723 / Cash App $SureshAtluri)", "");
     }
-var TON_RECEIVER_ADDRESS = "UQC0tx1vTTRG56asAV6RFnCB0Ozsu0yjw4YfrJNWwTo3P8U2";
+
+    var TON_RECEIVER_ADDRESS = "UQC0tx1vTTRG56asAV6RFnCB0Ozsu0yjw4YfrJNWwTo3P8U2";
     var SOL_RECEIVER_ADDRESS = "FNvckLMm4qyzmWfp9Uqp2uw25e6vKFo3R7J1xYiCNthR";
     var tonConnectUI = null;
+
+    function getSolProvider() {
+      return (window.phantom && window.phantom.solana) || window.solana || null;
+    }
+
+    function connectSol() {
+      var provider = getSolProvider();
+      if (!provider || typeof provider.connect !== "function") {
+        setStatus("No Solana wallet found. Open in Phantom browser or use Pay at Delivery.");
+        return;
+      }
+      provider.connect().then(function(resp) {
+        solProvider = provider;
+        solAddress = resp && resp.publicKey ? resp.publicKey.toString() : "";
+        var btn = document.getElementById("connect-sol");
+        if (btn && solAddress) {
+          btn.textContent = "SOL: " + solAddress.slice(0, 4) + "..." + solAddress.slice(-4);
+        }
+        setStatus("Solana wallet connected.");
+      }).catch(function() {
+        setStatus("Solana wallet connection canceled.");
+      });
+    }
+
+    function paySol() {
+      var address = document.getElementById("cust-address").value.trim();
+      if (!address) {
+        setStatus("Enter a delivery address first.");
+        return;
+      }
+      var provider = solProvider || getSolProvider();
+      if (!provider || typeof provider.connect !== "function") {
+        setStatus("No Solana wallet found. Open in Phantom browser or use Pay at Delivery.");
+        return;
+      }
+      var totalUsd = cart.reduce(function(a, b) { return a + b.price * b.qty; }, 0);
+      if (totalUsd <= 0) {
+        setStatus("Add an item to your cart first.");
+        return;
+      }
+
+      setStatus("Checking live SOL/USD rate...");
+      var priceApi = "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd";
+      Promise.resolve()
+        .then(function() {
+          if (!solAddress && provider.publicKey) {
+            solAddress = provider.publicKey.toString();
+            return null;
+          }
+          if (!solAddress) {
+            return provider.connect().then(function(resp) {
+              solProvider = provider;
+              solAddress = resp && resp.publicKey ? resp.publicKey.toString() : "";
+              var btn = document.getElementById("connect-sol");
+              if (btn && solAddress) {
+                btn.textContent = "SOL: " + solAddress.slice(0, 4) + "..." + solAddress.slice(-4);
+              }
+            });
+          }
+        })
+        .then(function() { return fetch(priceApi); })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var solUsd = data && data.solana && data.solana.usd;
+          if (!solUsd) throw new Error("Rate unavailable");
+          var solAmount = (totalUsd / solUsd).toFixed(6);
+          if (typeof provider.request === "function") {
+            return provider.request({
+              method: "sendTransfer",
+              params: {
+                recipient: SOL_RECEIVER_ADDRESS,
+                lamports: Math.ceil((totalUsd / solUsd) * 1e9)
+              }
+            }).then(function(res) {
+              return (res && res.signature) || ("SOL " + solAmount + " from " + solAddress);
+            });
+          }
+          return "SOL " + solAmount + " requested from " + solAddress;
+        })
+        .then(function(txRef) {
+          submitOrder("Solana Wallet (verify on-chain)", txRef || "");
+        })
+        .catch(function() {
+          setStatus("Solana payment canceled or rate unavailable. Use Payment at Delivery instead.");
+        });
+    }
+
     function payTon() {
       if (!tonConnectUI || !TON_RECEIVER_ADDRESS || TON_RECEIVER_ADDRESS.indexOf("YOUR_") === 0) {
         setStatus("Add your mainnet TON address in index.html first.");
